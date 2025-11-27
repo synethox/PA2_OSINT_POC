@@ -5,10 +5,10 @@ Der Fahnderknecht ist ein web-basiertes Proof-of-Concept-Tool zur automatisierte
 
 ## Struktur
 ```
-├── app.py                          # Flask-Hauptanwendung
-├── logic_layer.py                  # Geschäftslogik
-├── osint_mastery.py               # OSINT-Kernmodul
-├── scrapers/                       # Scraper-Module
+├── app.py
+├── logic_layer.py
+├── osint_mastery.py
+├── scrapers/
 │   ├── __init__.py
 │   ├── base.py
 │   ├── instagram_scraper.py
@@ -19,7 +19,7 @@ Der Fahnderknecht ist ein web-basiertes Proof-of-Concept-Tool zur automatisierte
 │   ├── company_registry_scraper.py
 │   ├── email_discovery_scraper.py
 │   └── username_generator.py
-├── templates/                      # HTML-Templates
+├── templates/                      
 │   ├── base.html
 │   ├── menu.html
 │   ├── person_form.html
@@ -29,7 +29,7 @@ Der Fahnderknecht ist ein web-basiertes Proof-of-Concept-Tool zur automatisierte
 │   └── thank_you.html
 └── static/
     └── css/
-        └── style.css              # Stylesheet
+        └── style.css
 ```
 
 ## Technologien
