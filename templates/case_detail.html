@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block title %}Fahnderknecht{% endblock %}
+
+{% block content %}
+<div class="container container-large">
+    <div class="case-header">
+        <div>
+            <h1>Fall Details</h1>
+            <p class="subtitle">{{ case_id }}</p>
+        </div>
+        <div class="actions" style="margin: 0;">
+            <a href="/cases" class="btn btn-secondary">Zurück zur Übersicht</a>
+            <button onclick="confirmDelete()" class="btn btn-danger">Fall löschen</button>
+        </div>
+    </div>
+
+    <div class="case-status">
+        <div class="status-badge {{ status }}">
+            <span class="status-indicator status-{{ status }}"></span>
+            <span class="status-text">{{ status_text }}</span>
+        </div>
+    </div>
+
+    {% if case_type == 'person' %}
+    <div class="case-info-grid">
+        <div class="info-card">
+            <div class="info-label">Name</div>
+            <div class="info-value">{{ data.persoenliche_daten.vorname }} {{ data.persoenliche_daten.nachname }}</div>
+        </div>
+        <div class="info-card">
+            <div class="info-label">Wohnort</div>
+            <div class="info-value">{{ data.persoenliche_daten.wohnort or '-' }}</div>
+        </div>
+        <div class="info-card">
+            <div class="info-label">Geburtsjahr</div>
+            <div class="info-value">{{ data.persoenliche_daten.geburtsjahr or '-' }}</div>
+        </div>
+        <div class="info-card">
+            <div class="info-label">E-mail</div>
+            <div class="info-value">
+                {% if data.kontaktdaten.emails %}
+                    {{ data.kontaktdaten.emails | join(', ')}}
+                {% else %}
+                    -
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="form-section">
+        <div class="section-title">Social Media</div>
+        <div class="info-list">
+            {% if data.social_media %}
+                {% for profile in data.social_media %}
+                <div class="info-item">
+                    <div class="info-label">{{ profile.platform|title }}</div>
+                    <div class="info-value">{{ profile.username }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="info-item">
+                    <div class="info-value">Keine Social Media Profile hinterlegt</div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% elif case_type == 'business' %}
+    <div class="case-info-grid">
+        <div class="info-card">
+            <div class="info-label">Firmenname</div>
+            <div class="info-value">{{ data.company_info.name }}</div>
+        </div>
+        <div class="info-card">
+            <div class="info-label">Rechtsform</div>
+            <div class="info-value">{{ data.company_info.legal_form or '-' }}</div>
+        </div>
+        <div class="info-card">
+            <div class="info-label">Branche</div>
+            <div class="info-value">{{ data.company_info.industry or '-' }}</div>
+        </div>
+        <div class="info-card">
+            <div class="info-label">Standort</div>
+            <div class="info-value">{{ data.company_info.location or '-' }}</div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <div class="section-title">Geschäftsführer / Eigentümer</div>
+        <div class="info-list">
+            {% if data.owners %}
+                {% for owner in data.owners %}
+                <div class="info-item">
+                    <div class="info-label">{{ owner.role or 'Eigentümer' }}</div>
+                    <div class="info-value">{{ owner.name }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="info-item">
+                    <div class="info-value">Keine Geschäftsführer / Eigentümer hinterlegt</div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="form-section">
+        <div class="section-title">Social Media</div>
+        <div class="info-list">
+            {% if data.social_media %}
+                {% for profile in data.social_media %}
+                <div class="info-item">
+                    <div class="info-label">{{ profile.platform|title }}</div>
+                    <div class="info-value">{{ profile.username }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="info-item">
+                    <div class="info-value">Keine Social Media Profile hinterlegt</div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- OSINT Ergebnisse -->
+    {% if final_report %}
+    <div class="form-section">
+        <div class="section-title">OSINT Ergebnisse</div>
+
+        <!-- Zusammenfassung -->
+        <div class="results-summary" style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                <div style="text-align: center;">
+                    <div style="font-size: 24px; font-weight: bold; color: #2196F3;">{{ final_report.total_scrapers_run }}</div>
+                    <div style="font-size: 12px; color: #666;">Scraper ausgefuehrt</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 24px; font-weight: bold; color: #4CAF50;">{{ final_report.successful_scrapers }}</div>
+                    <div style="font-size: 12px; color: #666;">Erfolgreich</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 24px; font-weight: bold; color: #f44336;">{{ final_report.failed_scrapers }}</div>
+                    <div style="font-size: 12px; color: #666;">Fehlgeschlagen</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Social Media Profile -->
+        {% if final_report.aggregated_data.social_media_profiles %}
+        <div class="result-category" style="margin-bottom: 20px;">
+            <h4 style="margin-bottom: 10px; color: #333;">Gefundene Social-Media-Profile</h4>
+            <div class="info-list">
+                {% for profile in final_report.aggregated_data.social_media_profiles %}
+                <div class="info-item" style="border-left: 3px solid #2196F3; padding-left: 15px; margin-bottom: 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div class="info-value" style="font-weight: bold;">{{ profile.value }}</div>
+                            <div style="font-size: 12px; color: #666;">
+                                Quelle: {{ profile.source }} |
+                                Konfidenz: {{ (profile.confidence * 100) | round }}%
+                            </div>
+                            {% if profile.details %}
+                            <div style="font-size: 11px; color: #888; margin-top: 5px;">
+                                {% if profile.details.platform %}Plattform: {{ profile.details.platform | title }}{% endif %}
+                                {% if profile.details.display_name %} | Name: {{ profile.details.display_name }}{% endif %}
+                                {% if profile.details.followers %} | Follower: {{ profile.details.followers }}{% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% if profile.details.profile_url %}
+                        <a href="{{ profile.details.profile_url }}" target="_blank" class="btn btn-secondary" style="font-size: 12px; padding: 5px 10px;">Profil</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- E-Mail-Adressen -->
+        {% if final_report.aggregated_data.email_addresses %}
+        <div class="result-category" style="margin-bottom: 20px;">
+            <h4 style="margin-bottom: 10px; color: #333;">Gefundene E-Mail-Adressen</h4>
+            <div class="info-list">
+                {% for email in final_report.aggregated_data.email_addresses %}
+                <div class="info-item" style="border-left: 3px solid #4CAF50; padding-left: 15px; margin-bottom: 10px;">
+                    <div class="info-value" style="font-weight: bold;">{{ email.value }}</div>
+                    <div style="font-size: 12px; color: #666;">
+                        Quelle: {{ email.source }} | Konfidenz: {{ (email.confidence * 100) | round }}%
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Unternehmensverbindungen -->
+        {% if final_report.aggregated_data.company_connections %}
+        <div class="result-category" style="margin-bottom: 20px;">
+            <h4 style="margin-bottom: 10px; color: #333;">Unternehmensverbindungen</h4>
+            <div class="info-list">
+                {% for company in final_report.aggregated_data.company_connections %}
+                <div class="info-item" style="border-left: 3px solid #FF9800; padding-left: 15px; margin-bottom: 10px;">
+                    <div class="info-value" style="font-weight: bold;">{{ company.value }}</div>
+                    <div style="font-size: 12px; color: #666;">
+                        Quelle: {{ company.source }} | Konfidenz: {{ (company.confidence * 100) | round }}%
+                    </div>
+                    {% if company.details %}
+                    <div style="font-size: 11px; color: #888; margin-top: 5px;">
+                        {% if company.details.person_role %}Rolle: {{ company.details.person_role }}{% endif %}
+                        {% if company.details.hrb_number %} | {{ company.details.hrb_number }}{% endif %}
+                        {% if company.details.location %} | {{ company.details.location }}{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Generierte Benutzernamen -->
+        {% if final_report.aggregated_data.usernames %}
+        <div class="result-category" style="margin-bottom: 20px;">
+            <h4 style="margin-bottom: 10px; color: #333;">Generierte Benutzernamen (Top 10)</h4>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                {% for username in final_report.aggregated_data.usernames[:10] %}
+                <span style="background: #e3f2fd; padding: 5px 10px; border-radius: 4px; font-size: 13px;">
+                    {{ username.value }}
+                    <span style="font-size: 10px; color: #666;">({{ (username.confidence * 100) | round }}%)</span>
+                </span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Scraper Status -->
+    {% if scraper_results %}
+    <div class="form-section">
+        <div class="section-title">Scraper Status</div>
+        <div class="scraper-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;">
+            {% for scraper in scraper_results %}
+            <div class="scraper-card" style="background: {% if scraper.status == 'success' %}#e8f5e9{% elif scraper.status == 'error' %}#ffebee{% elif scraper.status == 'no_result' %}#fff3e0{% else %}#f5f5f5{% endif %}; padding: 12px; border-radius: 6px;">
+                <div style="font-weight: bold; font-size: 13px;">{{ scraper.name | replace('_', ' ') | title }}</div>
+                <div style="font-size: 11px; color: {% if scraper.status == 'success' %}#2e7d32{% elif scraper.status == 'error' %}#c62828{% elif scraper.status == 'no_result' %}#ef6c00{% else %}#666{% endif %}; margin-top: 3px;">
+                    {% if scraper.status == 'success' %}Erfolgreich ({{ scraper.fields_found | length }} Felder)
+                    {% elif scraper.status == 'error' %}Fehler
+                    {% elif scraper.status == 'no_result' %}Keine Ergebnisse
+                    {% else %}{{ scraper.status }}{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Builder Log -->
+    {% if builder_log %}
+    <div class="form-section">
+        <div class="section-title">Builder Log</div>
+        <div class="json-display" style="background: #263238; color: #aed581; font-family: monospace; font-size: 12px;">
+            <pre style="white-space: pre-wrap; word-wrap: break-word;">{{ builder_log }}</pre>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="form-section">
+        <div class="section-title">Eingabedaten (JSON)</div>
+        <div class="json-display">
+            <pre>{{ data | tojson(indent=4) }}</pre>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Fall löschen?</h2>
+        </div>
+        <div class="modal-body">
+            <p>Möchten Sie diesen Fall wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.</p>
+            <p style="margin-top: 10px;"><strong>Fall:</strong> {{ case_id }}</p>
+        </div>
+        <div class="modal-actions">
+            <button onclick="closeModal()" class="btn btn-secondary">Abbrechen</button>
+            <button onclick="deleteCase()" class="btn btn-danger">Löschen</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function confirmDelete() {
+        document.getElementById('deleteModal').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('deleteModal').classList.remove('active');
+    }
+
+    function deleteCase() {
+        fetch('/delete/{{ case_type }}/{{ case_id }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = '/cases';
+            } else {
+                alert('Fehler beim Löschen: ' + data.error);
+                closeModal();
+            }
+        })
+        .catch(error => {
+            alert('Fehler beim Löschen: ' + error);
+            closeModal();
+        });
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('deleteModal');
+        if (event.target === modal) {
+            closeModal();
+        }
+    }
+</script>
+{% endblock %}

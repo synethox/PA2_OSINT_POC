@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Fahnderknecht - Hauptmenü{% endblock %}
+
+{% block content %}
+<div style="display: flex; align-items: center; justify-content: center; min-height: 100vh;">
+    <div class="container" style="max-width: 900px; padding: 60px 40px; text-align: center;">
+        <h1>Fahnderknecht</h1>
+        <p class="subtitle">Proof of Concept V0.20</p>
+        
+        <div class="menu-grid">
+            <a href="/cases" class="menu-card">
+                <div class="menu-icon">📋</div>
+                <div class="menu-title">Bestehende Fälle</div>
+                <div class="menu-desc">Alle erfassten Personen und Unternehmen anzeigen</div>
+            </a>
+            
+            <a href="/new/person" class="menu-card">
+                <div class="menu-icon">👤</div>
+                <div class="menu-title">Neuer Personen-Fall</div>
+                <div class="menu-desc">OSINT-Analyse für eine Person starten</div>
+            </a>
+            
+            <a href="/new/business" class="menu-card">
+                <div class="menu-icon">🏢</div>
+                <div class="menu-title">Neuer Unternehmens-Fall</div>
+                <div class="menu-desc">OSINT-Analyse für ein Unternehmen starten</div>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

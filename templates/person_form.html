@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Fahnderknecht{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px;">
+    <h1>Neuer Personen-Fall</h1>
+    
+    <div class="actions">
+        <a href="/" class="btn btn-secondary">Zurück zum Menü</a>
+        <a href="/cases" class="btn btn-secondary">Bestehende Fälle</a>
+    </div>
+    
+    <form method="POST" action="/submit/person">
+    {% block extra_js %}
+<script>
+    let emailCount = 1;
+    let socialMediaCount = 1;
+    
+    function addEmail() {
+        emailCount++;
+        const container = document.getElementById('emails-container');
+        const newEntry = document.createElement('div');
+        newEntry.className = 'email-entry';
+        newEntry.innerHTML = `
+            <button type="button" class="remove-btn" onclick="removeEmail(this)">Entfernen</button>
+            <div class="form-group">
+                <label for="email_${emailCount}">E-Mail Adresse</label>
+                <input type="email" id="email_${emailCount}" name="email_${emailCount}">
+            </div>
+        `;
+        container.appendChild(newEntry);
+    }
+    
+    function removeEmail(button) {
+        button.closest('.email-entry').remove();
+    }
+
+    function addSocialMedia() {
+        socialMediaCount++;
+        const container = document.getElementById('social-media-container');
+        const newEntry = document.createElement('div');
+        newEntry.className = 'social-media-entry';
+        newEntry.innerHTML = `
+            <button type="button" class="remove-btn" onclick="removeSocialMedia(this)">Entfernen</button>
+            <div class="two-column">
+                <div class="form-group">
+                    <label for="social_platform_${socialMediaCount}">Plattform</label>
+                    <select id="social_platform_${socialMediaCount}" name="social_platform_${socialMediaCount}">
+                        <option value="">Plattform auswählen</option>
+                        <option value="twitter">Twitter/X</option>
+                        <option value="instagram">Instagram</option>
+                        <option value="facebook">Facebook</option>
+                        <option value="linkedin">LinkedIn</option>
+                        <option value="xing">XING</option>
+                        <option value="tiktok">TikTok</option>
+                        <option value="youtube">YouTube</option>
+                        <option value="snapchat">Snapchat</option>
+                        <option value="threads">Threads</option>
+                        <option value="other">Sonstige</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="social_username_${socialMediaCount}">Benutzername/URL</label>
+                    <input type="text" id="social_username_${socialMediaCount}" name="social_username_${socialMediaCount}">
+                </div>
+            </div>
+        `;
+        container.appendChild(newEntry);
+    }
+    
+    function removeSocialMedia(button) {
+        button.closest('.social-media-entry').remove();
+    }
+</script>
+{% endblock %}
+        <div class="form-section">
+            <div class="section-title">Persönliche Daten</div>
+            <div class="two-column">
+                <div class="form-group">
+                    <label for="vorname">Vorname *</label>
+                    <input type="text" id="vorname" name="vorname" required>
+                </div>
+                <div class="form-group">
+                    <label for="nachname">Nachname *</label>
+                    <input type="text" id="nachname" name="nachname" required>
+                </div>
+            </div>
+            <div class="two-column">
+                <div class="form-group">
+                    <label for="wohnort">Wohnort</label>
+                    <input type="text" id="wohnort" name="wohnort">
+                </div>
+                <div class="form-group">
+                    <label for="geburtsjahr">Geburtsjahr</label>
+                    <input type="number" id="geburtsjahr" name="geburtsjahr" min="1900" max="2024">
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="section-title">Kontaktdaten</div>
+            <div id="emails-container">
+                <div class="email-entry">
+                    <button type="button" class="remove-btn" onclick="removeEmail(this)">Entfernen</button>
+                    <div class="form-group">
+                        <label for="email_1">E-Mail Adresse</label>
+                        <input type="email" id="email_1" name="email_1">
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="add-btn" onclick="addEmail()">Weitere E-Mail hinzufügen</button>
+        </div>
+
+        <div class="form-section">
+            <div class="section-title">Social Media</div>
+            <div id="social-media-container">
+                <div class="social-media-entry">
+                    <button type="button" class="remove-btn" onclick="removeSocialMedia(this)">Entfernen</button>
+                    <div class="two-column">
+                        <div class="form-group">
+                            <label for="social_platform_1">Plattform</label>
+                            <select id="social_platform_1" name="social_platform_1">
+                                <option value="">Plattform auswählen</option>
+                                <option value="twitter">Twitter/X</option>
+                                <option value="instagram">Instagram</option>
+                                <option value="facebook">Facebook</option>
+                                <option value="linkedin">LinkedIn</option>
+                                <option value="xing">XING</option>
+                                <option value="tiktok">TikTok</option>
+                                <option value="youtube">YouTube</option>
+                                <option value="snapchat">Snapchat</option>
+                                <option value="threads">Threads</option>
+                                <option value="other">Sonstige</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="social_username_1">Benutzername/URL</label>
+                            <input type="text" id="social_username_1" name="social_username_1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="add-btn" onclick="addSocialMedia()">Weiteres Social Media Profil hinzufügen</button>
+        </div>
+
+        <button type="submit">Fall erstellen und OSINT starten</button>
+    </form>
+</div>
+{% endblock %}

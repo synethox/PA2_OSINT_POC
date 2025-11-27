@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Fahnderknecht{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px;">
+    <h1>Neuer Unternehmens-Fall</h1>
+    
+    <div class="actions">
+        <a href="/" class="btn btn-secondary">Zurück zum Menü</a>
+        <a href="/cases" class="btn btn-secondary">Bestehende Fälle</a>
+    </div>
+    
+    <form method="POST" action="/submit/business">
+        <div class="form-section">
+            <div class="section-title">Unternehmensdaten</div>
+            <div class="form-group">
+                <label for="company_name">Firmenname *</label>
+                <input type="text" id="company_name" name="company_name" required>
+            </div>
+            
+            <div class="two-column">
+                <div class="form-group">
+                    <label for="legal_form">Rechtsform</label>
+                    <input type="text" id="legal_form" name="legal_form" placeholder="z.B. GmbH, AG, UG">
+                </div>
+                <div class="form-group">
+                    <label for="industry">Branche</label>
+                    <input type="text" id="industry" name="industry" placeholder="z.B. IT, Handel">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="location">Standort / Adresse</label>
+                <input type="text" id="location" name="location" placeholder="Straße, PLZ Ort">
+            </div>
+            
+            <div class="form-group">
+                <label for="website">Webseite</label>
+                <input type="url" id="website" name="website" placeholder="https://example.com">
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Beschreibung / Notizen</label>
+                <textarea id="description" name="description" placeholder="Weitere Informationen zum Unternehmen"></textarea>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <div class="section-title">Social Media Profile</div>
+            <div id="social-media-container">
+                <div class="social-media-entry">
+                    <button type="button" class="remove-btn" onclick="removeSocialMedia(this)">Entfernen</button>
+                    <div class="two-column">
+                        <div class="form-group">
+                            <label for="social_platform_1">Plattform</label>
+                            <select id="social_platform_1" name="social_platform_1">
+                                <option value="">Plattform auswählen</option>
+                                <option value="twitter">Twitter/X</option>
+                                <option value="instagram">Instagram</option>
+                                <option value="facebook">Facebook</option>
+                                <option value="linkedin">LinkedIn</option>
+                                <option value="xing">XING</option>
+                                <option value="tiktok">TikTok</option>
+                                <option value="youtube">YouTube</option>
+                                <option value="snapchat">Snapchat</option>
+                                <option value="threads">Threads</option>
+                                <option value="other">Sonstige</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="social_username_1">Benutzername/URL</label>
+                            <input type="text" id="social_username_1" name="social_username_1" placeholder="Unternehmensseite oder Benutzername">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="add-btn" onclick="addSocialMedia()">Weiteres Social Media Profil hinzufügen</button>
+        </div>
+
+        <div class="form-section">
+            <div class="section-title">Geschäftsführer / Eigentümer</div>
+            <p style="color: #666; font-size: 14px; margin-bottom: 15px;">Bekannte Eigentümer oder Geschäftsführer</p>
+            
+            <div id="owners-container">
+                <div class="owner-entry">
+                    <div class="two-column">
+                        <div class="form-group">
+                            <label for="owner_name_1">Name</label>
+                            <input type="text" id="owner_name_1" name="owner_name_1" placeholder="Vor- und Nachname">
+                        </div>
+                        <div class="form-group">
+                            <label for="owner_role_1">Rolle</label>
+                            <input type="text" id="owner_role_1" name="owner_role_1" placeholder="z.B. Geschäftsführer">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="button" class="add-btn" onclick="addOwner()">Weiteren Eigentümer hinzufügen</button>
+        </div>
+
+        <button type="submit">Fall erstellen und OSINT starten</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let ownerCount = 1;
+    let socialMediaCount = 1;
+    
+    function addOwner() {
+        ownerCount++;
+        const container = document.getElementById('owners-container');
+        const newEntry = document.createElement('div');
+        newEntry.className = 'owner-entry';
+        newEntry.innerHTML = `
+            <button type="button" class="remove-btn" onclick="removeOwner(this)">Entfernen</button>
+            <div class="two-column">
+                <div class="form-group">
+                    <label for="owner_name_${ownerCount}">Name</label>
+                    <input type="text" id="owner_name_${ownerCount}" name="owner_name_${ownerCount}" placeholder="Vor- und Nachname">
+                </div>
+                <div class="form-group">
+                    <label for="owner_role_${ownerCount}">Rolle</label>
+                    <input type="text" id="owner_role_${ownerCount}" name="owner_role_${ownerCount}" placeholder="z.B. Geschäftsführer">
+                </div>
+            </div>
+        `;
+        container.appendChild(newEntry);
+    }
+    
+    function removeOwner(button) {
+        button.closest('.owner-entry').remove();
+    }
+
+    function addSocialMedia() {
+        socialMediaCount++;
+        const container = document.getElementById('social-media-container');
+        const newEntry = document.createElement('div');
+        newEntry.className = 'social-media-entry';
+        newEntry.innerHTML = `
+            <button type="button" class="remove-btn" onclick="removeSocialMedia(this)">Entfernen</button>
+            <div class="two-column">
+                <div class="form-group">
+                    <label for="social_platform_${socialMediaCount}">Plattform</label>
+                    <select id="social_platform_${socialMediaCount}" name="social_platform_${socialMediaCount}">
+                        <option value="">Plattform auswählen</option>
+                        <option value="twitter">Twitter/X</option>
+                        <option value="instagram">Instagram</option>
+                        <option value="facebook">Facebook</option>
+                        <option value="linkedin">LinkedIn</option>
+                        <option value="xing">XING</option>
+                        <option value="tiktok">TikTok</option>
+                        <option value="youtube">YouTube</option>
+                        <option value="snapchat">Snapchat</option>
+                        <option value="threads">Threads</option>
+                        <option value="other">Sonstige</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="social_username_${socialMediaCount}">Benutzername/URL</label>
+                    <input type="text" id="social_username_${socialMediaCount}" name="social_username_${socialMediaCount}" placeholder="Unternehmensseite oder Benutzername">
+                </div>
+            </div>
+        `;
+        container.appendChild(newEntry);
+    }
+    
+    function removeSocialMedia(button) {
+        button.closest('.social-media-entry').remove();
+    }
+</script>
+{% endblock %}

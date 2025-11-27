@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Fallübersicht - OSINT Tool{% endblock %}
+
+{% block content %}
+<div class="container container-large">
+    <h1>Fallübersicht</h1>
+    
+    <div class="actions">
+        <a href="/" class="btn btn-secondary">Zurück zum Menü</a>
+    </div>
+    
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('all')">Alle Fälle ({{ all_cases|length }})</button>
+        <button class="tab" onclick="switchTab('persons')">Personen ({{ person_cases|length }})</button>
+        <button class="tab" onclick="switchTab('businesses')">Unternehmen ({{ business_cases|length }})</button>
+    </div>
+    
+    <div id="tab-all" class="tab-content active">
+        {% if all_cases %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Typ</th>
+                    <th>Name</th>
+                    <th>Erstellt</th>
+                    <th>Status</th>
+                    <th>Aktion</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for case in all_cases %}
+                <tr>
+                    <td><span class="case-type type-{{ case.type }}">{{ case.type_label }}</span></td>
+                    <td>{{ case.display_name }}</td>
+                    <td>{{ case.timestamp }}</td>
+                    <td><span class="status status-{{ case.status }}">{{ case.status_text }}</span></td>
+                    <td><a href="/case/{{ case.type }}/{{ case.case_id }}" class="view-link">Details</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="text-align: center; color: #666; padding: 40px;">Keine Fälle vorhanden</p>
+        {% endif %}
+    </div>
+    
+    <div id="tab-persons" class="tab-content">
+        {% if person_cases %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Wohnort</th>
+                    <th>E-Mail</th>
+                    <th>Erstellt</th>
+                    <th>Status</th>
+                    <th>Aktion</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for case in person_cases %}
+                <tr>
+                    <td>{{ case.display_name }}</td>
+                    <td>{{ case.wohnort or '-' }}</td>
+                    <td>{{ case.email or '-' }}</td>
+                    <td>{{ case.timestamp }}</td>
+                    <td><span class="status status-{{ case.status }}">{{ case.status_text }}</span></td>
+                    <td><a href="/case/person/{{ case.case_id }}" class="view-link">Details</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="text-align: center; color: #666; padding: 40px;">Keine Personen-Fälle vorhanden</p>
+        {% endif %}
+    </div>
+    
+    <div id="tab-businesses" class="tab-content">
+        {% if business_cases %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Firmenname</th>
+                    <th>Rechtsform</th>
+                    <th>Standort</th>
+                    <th>Erstellt</th>
+                    <th>Status</th>
+                    <th>Aktion</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for case in business_cases %}
+                <tr>
+                    <td>{{ case.display_name }}</td>
+                    <td>{{ case.legal_form or '-' }}</td>
+                    <td>{{ case.location or '-' }}</td>
+                    <td>{{ case.timestamp }}</td>
+                    <td><span class="status status-{{ case.status }}">{{ case.status_text }}</span></td>
+                    <td><a href="/case/business/{{ case.case_id }}" class="view-link">Details</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="text-align: center; color: #666; padding: 40px;">Keine Unternehmens-Fälle vorhanden</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function switchTab(tab) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        
+        if (tab === 'all') {
+            document.querySelector('.tab:nth-child(1)').classList.add('active');
+            document.getElementById('tab-all').classList.add('active');
+        } else if (tab === 'persons') {
+            document.querySelector('.tab:nth-child(2)').classList.add('active');
+            document.getElementById('tab-persons').classList.add('active');
+        } else if (tab === 'businesses') {
+            document.querySelector('.tab:nth-child(3)').classList.add('active');
+            document.getElementById('tab-businesses').classList.add('active');
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Fahnderknecht Fall erstellt{% endblock %}
+
+{% block content %}
+<div style="display: flex; align-items: center; justify-content: center; min-height: 100vh;">
+    <div class="container" style="max-width: 600px; padding: 60px 40px; text-align: center;">
+        <h1>✓ Fall erfolgreich erstellt</h1>
+        <p style="color: #666; margin-bottom: 30px; line-height: 1.6;">Die Daten wurden gespeichert und die OSINT-Analyse wurde gestartet.</p>
+        
+        <div class="file-info">{{ case_id }}</div>
+        
+        <div style="display: flex; gap: 10px; justify-content: center;">
+            <a href="/" class="btn">Zurück zum Menü</a>
+            <a href="/cases" class="btn btn-secondary">Alle Fälle</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
